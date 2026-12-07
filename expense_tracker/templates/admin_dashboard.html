@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+/* Hide normal user menu, show admin menu */
+.nav-user-links { display: none !important; }
+.nav-admin-links { display: inline-block !important; }
+
+/* Page header */
+.admin-header {
+    background: #0d47a1;
+    padding: 25px;
+    color: white;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Stat cards grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border-left: 6px solid #0d47a1;
+}
+
+.stat-title {
+    font-size: 16px;
+    color: #555;
+}
+
+.stat-value {
+    font-size: 34px;
+    font-weight: 700;
+    margin-top: 8px;
+    color: #0d47a1;
+}
+
+/* Chart container */
+.chart-box {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    height: 500px !important;
+    margin-bottom: 40px;
+}
+
+.chart-box canvas {
+    height: 420px !important;
+}
+</style>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-title">Total Users</div>
+        <div class="stat-value">{{ total_users }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Total Spending (All Users)</div>
+        <div class="stat-value">₹{{ total_expenses }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Highest Spender</div>
+        <div class="stat-value">{{ highest_user.name }} (₹{{ highest_user.amount }})</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Active Users (7 Days)</div>
+        <div class="stat-value">{{ active_users }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">New Users Today</div>
+        <div class="stat-value">{{ new_users_today }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">New Users This Month</div>
+        <div class="stat-value">{{ new_users_month }}</div>
+    </div>
+
+</div>
+
+<!-- Line Chart -->
+<div class="chart-box">
+    <h4 style="margin-bottom:20px;">Total Spending Trend (Last 30 Days)</h4>
+    <canvas id="trendChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: {{ trend_labels | tojson }},
+        datasets: [{
+            label: "Daily Spending",
+            data: {{ trend_values | tojson }},
+            borderColor: "#0d47a1",
+            borderWidth: 3,
+            tension: 0.3,
+            fill: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+{% endblock %}

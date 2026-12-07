@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Expense Tracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar-custom {
+            background: #0d47a1;
+            padding: 12px 0;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .navbar-custom a {
+            color: white !important;
+            font-weight: 500;
+            padding: 8px 16px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .navbar-custom a:hover {
+            color: #ffeb3b !important;
+        }
+
+        .navbar-custom a::after {
+            content: "";
+            height: 2px;
+            width: 0;
+            background: #ffeb3b;
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            transition: 0.3s;
+        }
+
+        .navbar-custom a:hover::after {
+            width: 100%;
+        }
+
+            {
+            % if login_page %
+        }
+
+        nav,
+        .navbar,
+        footer {
+            display: none !important;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f7fb;
+        }
+
+            {
+            % else %
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: #f5f7fb;
+        }
+
+        main {
+            flex: 1;
+        }
+
+            {
+            % endif %
+        }
+
+        footer {
+            background: #0d47a1;
+            color: white;
+            padding: 16px 0;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% if not login_page %}
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand text-white fs-4" href="/">Expense Tracker</a>
+
+            <div>
+                {% if not current_user.is_admin %}
+                <a href="/">Home</a>
+                <a href="/add-expense">Add Expense</a>
+                <a href="/expenses">Expenses</a>
+                <a href="/profile">Profile</a>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.is_admin %}
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <a href="/admin_dashboard"
+                        class="nav-link nav-admin-links {% if request.path == '/admin_dashboard' %}active{% endif %}">
+                        Dashboard
+                    </a>
+                    <a class="nav-link active nav-admin-links" href="/admin-panel">Manage User</a>
+                    <a class="nav-link active nav-admin-links" href="/profile">Profile</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="{% if not login_page %}container mt-4{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if not login_page %}
+    <footer>
+        <div class="container d-flex justify-content-between">
+            <span>© {{ current_year }} Expense Tracker</span>
+            <span>Made by Sneha Shruti Dipali Shweta — Professional & Clean UI</span>
+        </div>
+    </footer>
+    {% endif %}
+
+</body>
+
+</html>

@@ -1,0 +1,226 @@
+{% extends "layout.html" %}
+{% set login_page = True %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* Full page center override */
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 100vh !important;
+    width: 100vw !important;
+
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    background: #f5f7fb !important;
+    font-family: 'Poppins', sans-serif !important;
+}
+
+/* Remove navbar */
+nav, .navbar {
+    display: none !important;
+}
+
+/* Card container */
+.card-container {
+    width: 850px;
+    height: 520px;
+    background: #ffffff;
+    border-radius: 25px;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+/* Left box */
+.left-box {
+    width: 55%;
+    padding: 45px;
+}
+
+/* Right box */
+.right-box {
+    width: 45%;
+    background: linear-gradient(150deg, #1e88e5, #0d47a1);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+}
+
+.right-box img {
+    width: 140px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+}
+
+/* Titles */
+.title {
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+/* Input groups */
+.input-group {
+    margin-bottom: 18px;
+    position: relative;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 13px 45px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 12px;
+    top: 14px;
+    font-size: 18px;
+    color: #666;
+}
+
+.btn-main {
+    width: 100%;
+    padding: 13px;
+    background: #1e88e5;
+    border: none;
+    color: white;
+    font-size: 17px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* Forgot Password link */
+.forgot-link {
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.forgot-link a {
+    color: #1e88e5;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.switch-link {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.switch-link a {
+    color: #1e88e5;
+    font-weight: bold;
+    text-decoration: none;
+}
+</style>
+
+<div class="card-container">
+
+    <div class="left-box">
+
+        {% if not show_forgot and not show_forgot_otp and not show_forgot_reset %}
+        <!-- Normal Login UI -->
+        <div class="title">Sign In</div>
+
+        <form method="POST" action="/login">
+            <div class="input-group">
+                <i class="fa fa-envelope"></i>
+                <input type="email" name="email" placeholder="Your Email" required>
+            </div>
+
+            <div class="input-group">
+                <i class="fa fa-lock"></i>
+                <input type="password" name="password" placeholder="Your Password" required>
+            </div>
+
+            <div class="forgot-link">
+                <a href="#" onclick="showForgot()">Forgot Password?</a>
+            </div>
+
+            <button class="btn-main" type="submit">Login</button>
+        </form>
+
+        <div class="switch-link">
+            Don’t have an account? <a href="/register-process">Register</a>
+        </div>
+        {% endif %}
+
+
+        {% if show_forgot %}
+        <!-- STEP 1 – Enter Email -->
+        <div class="title">Reset Password</div>
+
+        <form method="POST" action="/forgot-send-otp">
+            <div class="input-group">
+                <i class="fa fa-envelope"></i>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <button class="btn-main" type="submit">Send OTP</button>
+        </form>
+        {% endif %}
+
+
+        {% if show_forgot_otp %}
+        <!-- STEP 2 – Enter OTP -->
+        <div class="title">Verify OTP</div>
+
+        <form method="POST" action="/forgot-verify-otp">
+            <input type="hidden" name="email" value="{{ email }}">
+
+            <div class="input-group">
+                <i class="fa fa-key"></i>
+                <input type="text" name="otp" placeholder="Enter OTP" required>
+            </div>
+
+            <button class="btn-main" type="submit">Verify OTP</button>
+        </form>
+        {% endif %}
+
+
+        {% if show_forgot_reset %}
+        <!-- STEP 3 – Enter New Password -->
+        <div class="title">New Password</div>
+
+        <form method="POST" action="/reset-password">
+            <input type="hidden" name="email" value="{{ email }}">
+
+            <div class="input-group">
+                <i class="fa fa-lock"></i>
+                <input type="password" name="password" placeholder="New Password" required>
+            </div>
+
+            <button class="btn-main" type="submit">Reset Password</button>
+        </form>
+        {% endif %}
+
+    </div>
+
+    <div class="right-box">
+        <img src="https://cdn-icons-png.flaticon.com/512/3209/3209265.png">
+        <h2>Welcome Back!</h2>
+        <p>Login to continue managing your expenses.</p>
+    </div>
+
+</div>
+
+<script>
+function showForgot() {
+    window.location.href = "/login?forgot=true";
+}
+</script>
+
+{% endblock %}-->
+

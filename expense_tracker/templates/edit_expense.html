@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>Edit Expense</h1>
+
+<form method="POST">
+
+    <div class="mb-3">
+        <label class="form-label">Amount</label>
+        <input type="number" name="amount" class="form-control" value="{{ expense.amount }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select">
+            <option {% if expense.category == 'Food' %}selected{% endif %}>Food</option>
+            <option {% if expense.category == 'Transport' %}selected{% endif %}>Transport</option>
+            <option {% if expense.category == 'Shopping' %}selected{% endif %}>Shopping</option>
+            <option {% if expense.category == 'Bills' %}selected{% endif %}>Bills</option>
+            <option {% if expense.category == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ expense.date }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control">{{ expense.description }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save Changes</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+{% set login_page = True %}
+{% block content %}
+
+<style>
+/* Full-page center */
+body {
+    height: 100vh;
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f5f7fb;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Hide Navbar */
+nav, .navbar {
+    display: none !important;
+}
+
+.card-box {
+    width: 450px;
+    padding: 30px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+/* Headings */
+.card-box h2 {
+    margin-bottom: 15px;
+    font-size: 26px;
+    font-weight: 600;
+    color: #0d47a1;
+    text-align: center;
+}
+
+/* Inputs */
+.card-box input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+/* Buttons */
+.card-box button {
+    width: 100%;
+    padding: 12px;
+    background: #1e88e5;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    margin-top: 15px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+
+<div class="card-box">
+
+    <!-- STEP 1: EMAIL INPUT -->
+    <div id="step1" class="{% if show_otp or show_register %}hidden{% endif %}">
+        <h2>Verify Email</h2>
+        <form method="POST" action="/send-otp">
+            <input type="email" name="email" placeholder="Enter your email" required>
+            <button type="submit">Send OTP</button>
+        </form>
+    </div>
+
+    <!-- STEP 2: OTP INPUT -->
+    <div id="step2" class="{% if show_otp %}{% else %}hidden{% endif %}">
+        <h2>Enter OTP</h2>
+        <form method="POST" action="/verify-otp">
+            <input type="hidden" name="email" value="{{ email }}">
+            <input type="text" name="otp" placeholder="Enter OTP" required>
+            <button type="submit">Verify OTP</button>
+        </form>
+    </div>
+
+    <!-- STEP 3: FINAL REGISTRATION -->
+    <div id="step3" class="{% if show_register %}{% else %}hidden{% endif %}">
+        <h2>Create Account</h2>
+        <form method="POST" action="/complete-registration">
+            <input type="email" name="email" value="{{ email }}" readonly>
+            <input type="text" name="name" placeholder="Full Name" required>
+            <input type="password" name="password" placeholder="Create Password" required>
+            <button type="submit">Create Account</button>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

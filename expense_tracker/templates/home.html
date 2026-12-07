@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+{% set login_page = False %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+.dashboard-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.progress-wrap { width:100%; margin-bottom: 18px; }
+.card-grid { display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
+@media(min-width:900px){ .card-grid { flex-direction:column; } }
+.card-custom { padding:18px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.06); background:white; }
+.charts-row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+.chart-small { flex:1 1 300px; min-width:260px; background:white; padding:12px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+.recent-table { width:100%; border-collapse:collapse; }
+.recent-table th, .recent-table td { padding:8px 10px; border-bottom:1px solid #eee; text-align:left; }
+.badge-cat { padding:6px 10px; border-radius:8px; background:#f1f5f9; font-weight:600; }
+
+.chart-small {
+    flex: 1 1 300px;
+    min-width: 260px;
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    height: 350px; /* IMPORTANT */
+    position: relative;
+}
+
+.chart-small canvas {
+    width: 100% !important;
+    height: 100% !important; /* IMPORTANT */
+}
+
+</style>
+
+<div class="dashboard-header">
+    <h2>Dashboard</h2>
+
+    <form id="filterForm" method="get" action="/">
+        <select name="filter" onchange="document.getElementById('filterForm').submit()">
+            <option value="daily" {% if period=='daily' %}selected{% endif %}>Daily</option>
+            <option value="weekly" {% if period=='weekly' %}selected{% endif %}>Weekly</option>
+            <option value="monthly" {% if period=='monthly' %}selected{% endif %}>Monthly</option>
+            <option value="yearly" {% if period=='yearly' %}selected{% endif %}>Yearly</option>
+        </select>
+    </form>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-wrap card-custom">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <div><strong>Spent this {{ period.capitalize() }}</strong></div>
+        <div><strong>₹{{ total_spent | round(2) }} / ₹{{ expected_for_period | round(2) }}</strong></div>
+    </div>
+
+    <div class="progress" style="height:18px; background:#f1f3f5; border-radius:12px;">
+      <div class="progress-bar {{ progress_status }}" role="progressbar"
+           style="width: {{ progress_pct }}%; height:100%;"
+           aria-valuenow="{{ progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+        {{ progress_pct }}%
+      </div>
+    </div>
+
+    {% if progress_pct >= 100 %}
+        <div class="mt-2 text-danger"><strong>Warning:</strong> You have reached or exceeded your expected {{ period }} expense.</div>
+    {% endif %}
+</div>
+
+<!-- three cards stacked -->
+<div class="card-grid">
+    <div class="card-custom">
+        <h5>Total Spent</h5>
+        <h2>₹{{ total_spent | round(2) }}</h2>
+    </div>
+
+    <div class="card-custom">
+        <h5>Total Transactions</h5>
+        <h2>{{ count }}</h2>
+    </div>
+
+    <div class="card-custom">
+        <h5>Category Summary</h5>
+        <ul>
+        {% for k,v in categories.items() %}
+            <li><span class="badge-cat">{{ k }}</span> — ₹{{ v | round(2) }}</li>
+        {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<!-- Charts side-by-side -->
+<div class="charts-row">
+    <div class="chart-small">
+        <h6>Category Pie</h6>
+        <canvas id="pieChart"></canvas>
+    </div>
+
+    <div class="chart-small">
+        <h6>Category Bar</h6>
+        <canvas id="barChart"></canvas>
+    </div>
+</div>
+
+<!-- Recent transactions -->
+<div class="card-custom" style="margin-top:18px;">
+    <h5>Recent Transactions</h5>
+    <table class="recent-table">
+        <thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Description</th></tr></thead>
+        <tbody>
+            {% for tx in recent %}
+            <tr>
+                <td>{{ tx.date }}</td>
+                <td>{{ tx.category }}</td>
+                <td>₹{{ tx.amount }}</td>
+                <td>{{ tx.description }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No transactions found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Chart scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+const barCtx = document.getElementById('barChart').getContext('2d');
+
+const labels = {{ labels | tojson }};
+const values = {{ values | tojson }};
+
+// Pie
+new Chart(pieCtx, {
+    type: 'pie',
+    data: { labels: labels, datasets: [{ data: values, borderWidth:1 }]},
+    options: { responsive:true, maintainAspectRatio:false }
+});
+
+// Bar
+new Chart(barCtx, {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{ label: 'Amount', data: values, borderWidth:1 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, scales: { y: { beginAtZero:true } } }
+});
+</script>
+
+{% endblock %}

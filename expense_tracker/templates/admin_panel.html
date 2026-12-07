@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+.admin-wrap {
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+.table-admin {
+    width:100%;
+    margin-top:10px;
+    border-collapse: collapse;
+}
+.table-admin th, .table-admin td {
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+.table-admin th {
+    background:#0d47a1;
+    color:white;
+}
+.badge-hash {
+    font-family:monospace;
+    background:#eef2f7;
+    padding:5px 8px;
+    border-radius:5px;
+}
+</style>
+
+<div class="admin-wrap">
+    <h2>Admin Panel</h2>
+
+    <table class="table-admin">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Spent</th>
+                <th>Last Login</th>
+                <th>Password Hash</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+
+                <td>
+                    {% if u.is_admin %}
+                        <b style="color:#d97706;">ADMIN</b>
+                    {% else %}
+                        User
+                    {% endif %}
+                </td>
+
+                <td>₹{{ u.total_expense }}</td>
+                <td>{{ u.last_login }}</td>
+
+                <td><span class="badge-hash">{{ u.password_hash[:20] }}...</span></td>
+
+                <td>
+                    <!-- DELETE USER -->
+                    <form style="display:inline;" method="post" action="/admin/delete-user/{{ u.id }}">
+                        <button onclick="return confirm('Delete {{u.name}}?')" 
+                                class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+

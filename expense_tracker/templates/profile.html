@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+.profile-container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.profile-pic {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #0d47a1;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 34px;
+    font-weight: bold;
+    overflow: hidden;
+}
+
+.profile-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.label-title {
+    font-weight: 600;
+    color: #555;
+}
+
+.profile-row {
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.btn-blue {
+    background: #0d47a1;
+    color: white;
+    border-radius: 8px;
+}
+.btn-blue:hover {
+    background: #08357a;
+}
+</style>
+
+<div class="profile-container">
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+        <div class="profile-pic">
+            {% if user.profile_image %}
+                <img src="/static/profile/{{ user.profile_image }}">
+            {% else %}
+                {{ user.email[0].upper() }}
+            {% endif %}
+        </div>
+        <h3>{{ user.name }}</h3>
+    </div>
+
+    {% if not edit %}
+    <!-- ================= VIEW MODE ================= -->
+    <div class="profile-row">
+        <div class="label-title">Email</div>
+        <div>{{ user.email }}</div>
+    </div>
+
+    <div class="profile-row">
+        <div class="label-title">Gender</div>
+        <div>{{ user.gender or "Not set" }}</div>
+    </div>
+
+    <div class="profile-row">
+        <div class="label-title">Occupation</div>
+        <div>{{ user.occupation or "Not set" }}</div>
+    </div>
+
+    <div class="profile-row">
+        <div class="label-title">Expected Monthly Expense</div>
+        <div>₹{{ user.expected_expense or 0 }}</div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="mt-4 d-flex justify-content-between">
+        <a href="/profile?edit=true" class="btn btn-blue px-4">Update Profile</a>
+        <a href="/logout" class="btn btn-danger px-4">Logout</a>
+    </div>
+
+    {% else %}
+    <!-- ================= EDIT MODE ================= -->
+    <form action="/update-profile" method="POST" enctype="multipart/form-data">
+
+        <div class="profile-row">
+            <label class="label-title">Full Name</label>
+            <input type="text" name="name" class="form-control" value="{{ user.name }}">
+        </div>
+
+        <div class="profile-row">
+            <label class="label-title">Gender</label>
+            <select name="gender" class="form-control">
+                <option value="">Select</option>
+                <option value="Male" {% if user.gender=="Male" %} selected {% endif %}>Male</option>
+                <option value="Female" {% if user.gender=="Female" %} selected {% endif %}>Female</option>
+                <option value="Other" {% if user.gender=="Other" %} selected {% endif %}>Other</option>
+            </select>
+        </div>
+
+        <div class="profile-row">
+            <label class="label-title">Occupation</label>
+            <input type="text" name="occupation" class="form-control" value="{{ user.occupation }}">
+        </div>
+
+        <div class="profile-row">
+            <label class="label-title">Expected Monthly Expense (₹)</label>
+            <input type="number" name="expected_expense" class="form-control" value="{{ user.expected_expense }}">
+        </div>
+
+        <div class="profile-row">
+            <label class="label-title">Profile Photo</label>
+            <input type="file" name="photo" class="form-control">
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between">
+            <button class="btn btn-blue px-4">Save</button>
+            <a href="/profile" class="btn btn-secondary px-4">Cancel</a>
+        </div>
+
+    </form>
+    {% endif %}
+
+</div>
+
+{% endblock %}

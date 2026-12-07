@@ -1,0 +1,56 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Private databases and user data
+instance/
+expenses
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# User uploaded files
+uploads/
+profile_photos/
+profile_pics/
+**/static/profile/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Generated files
+.dist/
+dist/
+build/
+*.egg-info/
+*.log
+
+# Local commands - exclude until reviewed
+extra.commands
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+# Private user profile photographs
+**/static/profile/
